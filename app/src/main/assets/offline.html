@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" id="root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No Connection</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+          font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+          background:#08080f;color:#f0f0f6;
+          min-height:100vh;display:flex;flex-direction:column;
+          align-items:center;justify-content:center;overflow:hidden
+        }
+        a{color:inherit;text-decoration:none}
+        .bg-grid{
+          position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;
+          background-image:radial-gradient(circle,rgba(108,99,255,0.1) 1px,transparent 1px);
+          background-size:40px 40px;
+          animation:drift 24s linear infinite
+        }
+        @keyframes drift{from{background-position:0 0}to{background-position:40px 40px}}
+        .orb{
+          position:fixed;width:500px;height:500px;border-radius:50%;
+          background:radial-gradient(circle,rgba(108,99,255,0.12) 0%,transparent 65%);
+          top:50%;left:50%;margin-top:-250px;margin-left:-250px;
+          pointer-events:none;animation:breathe 5s ease-in-out infinite
+        }
+        @keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+        .wrap{
+          position:relative;z-index:1;
+          display:flex;flex-direction:column;align-items:center;
+          gap:16px;padding:40px 20px;width:100%;max-width:460px
+        }
+        .icon-box{
+          width:72px;height:72px;border-radius:18px;
+          background:rgba(108,99,255,0.14);border:1px solid rgba(108,99,255,0.25);
+          display:flex;align-items:center;justify-content:center;
+          margin-bottom:4px;animation:jiggle 9s ease-in-out infinite
+        }
+        @keyframes jiggle{
+          0%,80%,100%{transform:rotate(0)}
+          83%{transform:rotate(-6deg)}85%{transform:rotate(6deg)}
+          87%{transform:rotate(-4deg)}89%{transform:rotate(0)}
+        }
+        .icon-box svg{width:34px;height:34px}
+        h1{font-size:26px;font-weight:600;letter-spacing:-.4px;color:#f0f0f6}
+        p.sub{font-size:14px;color:#6060a0 !important;text-align:center;line-height:1.65;max-width:280px}
+        .retry{
+          margin-top:2px;padding:10px 26px;
+          background:#6c63ff;color:#ffffff;border:none;
+          border-radius:10px;font-size:14px;font-weight:500;
+          cursor:pointer;letter-spacing:.2px;
+          transition:opacity .15s,transform .15s
+        }
+        .retry:hover{opacity:.85;transform:translateY(-1px)}
+        .retry:active{transform:scale(.97)}
+        .divider{
+          width:100%;display:flex;align-items:center;gap:12px;
+          color:#6060a0;font-size:11px;letter-spacing:.9px;text-transform:uppercase;margin:2px 0
+        }
+        .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.07)}
+        .card{
+          width:100%;background:#12121e;
+          border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:18px;
+          display:flex;flex-direction:column;gap:14px
+        }
+        .card-head{display:flex;justify-content:space-between;align-items:center}
+        .game-label{font-size:11px;font-weight:500;color:#6060a0;letter-spacing:.7px;text-transform:uppercase}
+        .score-val{font-size:13px;color:#6c63ff;font-weight:500;font-variant-numeric:tabular-nums}
+        .cv-wrap{position:relative}
+        canvas{
+          width:100%;display:block;border-radius:10px;
+          background:#090915;border:1px solid rgba(255,255,255,0.07)
+        }
+        .overlay{
+          position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;
+          align-items:center;justify-content:center;gap:10px;
+          background:rgba(6,6,14,.82);border-radius:10px
+        }
+        .ov-title{font-size:17px;font-weight:600;color:#f0f0f6}
+        .ov-info{font-size:13px;color:#6060a0}
+        .ov-btn{
+          padding:9px 22px;background:#6c63ff;color:#ffffff;
+          border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;
+          margin-top:4px;transition:opacity .15s
+        }
+        .ov-btn:hover{opacity:.85}
+        .dpad{display:none;flex-direction:column;align-items:center;gap:4px;margin-top:2px}
+        @media(pointer:coarse){.dpad{display:flex}}
+        .drow{display:flex;gap:4px}
+        .db{
+          width:46px;height:46px;background:#1a1a2e;
+          border:1px solid rgba(255,255,255,0.12);border-radius:9px;
+          color:#6060a0;font-size:17px;cursor:pointer;
+          display:flex;align-items:center;justify-content:center;
+          -webkit-tap-highlight-color:transparent;user-select:none;transition:background .1s,color .1s
+        }
+        .db:active{background:rgba(108,99,255,0.14);color:#6c63ff}
+        [dir=rtl]{direction:rtl}
+        .best-badge{
+          display:inline-flex;align-items:center;gap:5px;
+          font-size:11px;color:#6c63ff;
+          background:rgba(108,99,255,0.14);border:1px solid rgba(108,99,255,.22);
+          border-radius:20px;padding:3px 10px;letter-spacing:.3px
+        }
+        .pulse-dot{
+          width:6px;height:6px;border-radius:50%;background:#ff4d6d;
+          animation:pdot 2s ease-in-out infinite
+        }
+        @keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+        .status-row{display:flex;align-items:center;gap:8px}
+    </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb"></div>
+
+<div class="wrap">
+    <div class="icon-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="2" x2="22" y2="22" stroke="#ff4d6d" stroke-width="1.7"/>
+            <path d="M8.5 16.5a5 5 0 0 1 7 0" stroke="#6c63ff"/>
+            <path d="M5 13a10 10 0 0 1 4.5-2.55" stroke="#6c63ff"/>
+            <path d="M14.83 11.17A10 10 0 0 1 19 13" stroke="#6c63ff"/>
+            <path d="M1.42 9a16 16 0 0 1 4.4-2.76" stroke="#6c63ff"/>
+            <path d="M11.35 5.07A16 16 0 0 1 22.57 9" stroke="#6c63ff"/>
+            <line x1="12" y1="20" x2="12.01" y2="20" stroke="#6c63ff" stroke-width="2.4"/>
+        </svg>
+    </div>
+
+    <h1 id="ttl">No Connection</h1>
+    <div class="status-row">
+        <div class="pulse-dot"></div>
+        <p class="sub" id="sub" style="margin:0;max-width:none">Waiting for network…</p>
+    </div>
+    <p class="sub" id="desc">Check your connection and try again.</p>
+
+    <button class="retry" onclick="window.location.href='https://9cx1.pythonanywhere.com/'" id="retry">Retry</button>
+
+    <div class="divider"><span id="play-lbl">kill time</span></div>
+
+    <div class="card">
+        <div class="card-head">
+            <span class="game-label" id="snake-lbl">Snake</span>
+            <span class="score-val" id="score-disp">0</span>
+        </div>
+        <div class="cv-wrap" id="cv-wrap">
+            <canvas id="gc" width="420" height="290"></canvas>
+            <div class="overlay" id="ov">
+                <span id="ov-title" class="ov-title">Ready?</span>
+                <span id="ov-info" class="ov-info" style="display:none"></span>
+                <span id="best-row" class="best-badge" style="display:none">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="#6c63ff"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <span id="best-val">0</span>
+        </span>
+                <button class="ov-btn" id="ov-btn" onclick="startGame()">Start</button>
+            </div>
+        </div>
+        <div class="dpad">
+            <div class="drow"><button class="db" ontouchstart="sd(0,-1)">▲</button></div>
+            <div class="drow">
+                <button class="db" ontouchstart="sd(-1,0)">◀</button>
+                <button class="db" ontouchstart="sd(0,1)">▼</button>
+                <button class="db" ontouchstart="sd(1,0)">▶</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const isAr=(navigator.language||'en').toLowerCase().startsWith('ar');
+    if(isAr){
+      const r=document.getElementById('root');
+      r.setAttribute('dir','rtl');r.setAttribute('lang','ar');
+      document.getElementById('ttl').textContent='لا يوجد اتصال';
+      document.getElementById('sub').textContent='في انتظار الشبكة…';
+      document.getElementById('desc').textContent='يرجى التحقق من اتصالك بالشبكة والمحاولة مرة أخرى.';
+      document.getElementById('retry').textContent='إعادة المحاولة';
+      document.getElementById('play-lbl').textContent='العب في الانتظار';
+      document.getElementById('snake-lbl').textContent='لعبة الثعبان';
+    }
+
+    const cv=document.getElementById('gc'),ctx=cv.getContext('2d');
+    const CW=cv.width,CH=cv.height,C=20;
+    const COLS=Math.floor(CW/C),ROWS=Math.floor(CH/C);
+    let snake,dir,nd,food,score,loop,hi=0;
+
+    function rnd(n){return Math.floor(Math.random()*n)}
+    function spawnFood(){
+      let p;
+      do{p={x:rnd(COLS),y:rnd(ROWS)}}
+      while(snake.some(s=>s.x===p.x&&s.y===p.y));
+      return p;
+    }
+    function sd(dx,dy){if(dx!==0&&dir.x===0||dy!==0&&dir.y===0)nd={x:dx,y:dy}}
+    function setScore(n){score=n;document.getElementById('score-disp').textContent=n;if(n>hi)hi=n}
+
+    function draw(){
+      ctx.clearRect(0,0,CW,CH);
+      // subtle grid
+      ctx.strokeStyle='rgba(255,255,255,0.025)';ctx.lineWidth=.5;
+      for(let x=0;x<=CW;x+=C){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,CH);ctx.stroke()}
+      for(let y=0;y<=CH;y+=C){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(CW,y);ctx.stroke()}
+      // food glow
+      const fx=food.x*C+C/2,fy=food.y*C+C/2;
+      ctx.shadowColor='#ff4d6d';ctx.shadowBlur=14;
+      ctx.fillStyle='#ff4d6d';
+      ctx.beginPath();ctx.arc(fx,fy,C/2-3,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+      // snake
+      snake.forEach((s,i)=>{
+        const a=.45+.55*(1-i/Math.max(snake.length,1));
+        if(i===0){ctx.fillStyle='#6c63ff';ctx.shadowColor='#6c63ff';ctx.shadowBlur=14}
+        else{ctx.fillStyle=`rgba(108,99,255,${a})`;ctx.shadowBlur=0}
+        const p=i===0?2:3;
+        ctx.beginPath();
+        ctx.roundRect(s.x*C+p,s.y*C+p,C-p*2,C-p*2,4);
+        ctx.fill();
+      });
+      ctx.shadowBlur=0;
+    }
+
+    function step(){
+      dir={...nd};
+      const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+      if(h.x<0||h.x>=COLS||h.y<0||h.y>=ROWS||snake.some(s=>s.x===h.x&&s.y===h.y)){gameOver();return}
+      snake.unshift(h);
+      if(h.x===food.x&&h.y===food.y){setScore(score+10);food=spawnFood()}
+      else snake.pop();
+      draw();
+    }
+
+    function startGame(){
+      document.getElementById('ov').style.display='none';
+      snake=[{x:Math.floor(COLS/2),y:Math.floor(ROWS/2)}];
+      dir={x:1,y:0};nd={x:1,y:0};
+      food=spawnFood();setScore(0);draw();
+      clearInterval(loop);loop=setInterval(step,180);
+    }
+
+    function gameOver(){
+      clearInterval(loop);draw();
+      const ov=document.getElementById('ov');
+      document.getElementById('ov-title').textContent=isAr?'انتهت اللعبة!':'Game Over';
+      const info=document.getElementById('ov-info');
+      info.style.display='block';
+      info.textContent=isAr?`النتيجة: ${score}`:`Score: ${score}`;
+      const bv=document.getElementById('best-val');
+      bv.textContent=hi;
+      document.getElementById('best-row').style.display='inline-flex';
+      document.getElementById('ov-btn').textContent=isAr?'مرة أخرى':'Play Again';
+      ov.style.display='flex';
+    }
+
+    // initial draw
+    snake=[{x:Math.floor(COLS/2),y:Math.floor(ROWS/2)}];
+    dir={x:1,y:0};nd={x:1,y:0};
+    food=spawnFood();draw();
+
+    const km={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+    document.addEventListener('keydown',e=>{const d=km[e.key];if(d){e.preventDefault();sd(d[0],d[1])}});
+
+    // auto-retry when back online
+    window.addEventListener('online',()=>window.location.href='https://9cx1.pythonanywhere.com/');
+</script>
+</body>
+</html>
